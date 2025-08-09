@@ -33,30 +33,33 @@ Source Code (.c) → Lexer → Parser → Bytecode (.pyasm) → Assembler → Py
 
 ## 🛠️ Usage
 
-### Install Dependencies
+### Setup
 ```bash
+# Create and activate virtual environment
+python3.10 -m venv venv
+source venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
+# Or use: make install
 ```
 
-### Compile and Run
+### Quick Start
 ```bash
-# Compile source to bytecode and execute
+# Compile and run the example
 make run
 
 # Or manually:
-python3 compiler.py simple-print.c | python3 assembler.py --run
+python3 compiler.py simple-print.c | python3 assembler5.py --run
 ```
 
-### Compile Only
+### Commands
 ```bash
-# Generate bytecode without execution
-python3 compiler.py simple-print.c compile-only
-```
-
-### Custom Output
-```bash
-# Compile to specific output file
-python3 compiler.py simple-print.c output.pyasm
+make compile     # Compile to bytecode only
+make run         # Compile and run (recommended)
+make test        # Test compilation and execution
+make clean       # Remove generated files
+make help        # Show all commands
 ```
 
 ## 📝 Example
@@ -110,9 +113,14 @@ This project demonstrates:
 
 ## 🚦 Getting Started
 
-1. Clone the repository
-2. Install dependencies: `pip install -r requirements.txt`
-3. Run `make run` to compile and execute the example
+1. **Clone the repository**
+2. **Set up virtual environment:**
+   ```bash
+   python3.10 -m venv venv
+   source venv/bin/activate
+   ```
+3. **Install dependencies:** `make install`
+4. **Run the compiler:** `make run`
 
 ## 🎓 Academic Context
 
