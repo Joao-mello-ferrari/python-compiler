@@ -12,7 +12,7 @@ from colorama import Fore, Back, Style
 class ÇLexer(Lexer):
     
     # token definitions
-    literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '='}
+    literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '=', '%'}
     tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP}
     STDIO   = '#include <stdio.h>'
     INT     = 'int'
@@ -45,6 +45,7 @@ class ÇParser(Parser):
     
     def __init__(self):
         self.symbol_table = []
+        self.if_label_index = 1
     
     # ----------------- errors ----------------
     def __error(self, msg, lineno=None):
@@ -127,13 +128,19 @@ class ÇParser(Parser):
             self.__error(f'Cannot attribute value to undeclared variable of name \'{p.NAME}\'', p.lineno)
 
         print('STORE_NAME', p.NAME)
+        
 
     
     # ----------------    if      ----------------
+    @_('expression COMP expression')
+    def if_comparison(self, p):
+        print('COMPARE_OP', p.COMP)
+        print('POP_JUMP_IF_FALSE', f'NOT_IF_{self.if_label_index}')
 
-    @_('IF "(" expression COMP expression ")" "{" statements "}"')
+    @_('IF "(" if_comparison ")" "{" statements "}"')
     def if_st(self, p):
-        pass
+        print(f'NOT_IF_{self.if_label_index}:')
+        
 
     # ---------------- expression ----------------
 
@@ -158,6 +165,10 @@ class ÇParser(Parser):
     @_('term "/" factor')
     def term(self, p):
         print('BINARY_FLOOR_DIVIDE')
+
+    @_('term "%" factor')
+    def term(self, p):
+        print('BINARY_MODULO')
 
     @_('factor')
     def term(self, p):
