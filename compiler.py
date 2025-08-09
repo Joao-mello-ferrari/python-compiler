@@ -69,12 +69,20 @@ class ÇParser(Parser):
 
     # ---------------- program ----------------
 
-    @_('STDIO main')
+    @_('stdio main')
     def program(self, p):
         if self.should_print_unused_symbols_colored: print(Fore.YELLOW)
         print(f'\n# symbol_table: {self.symbol_table}')
         print(f'# unused_symbol_table: {self.unused_symbol_table}')
         if self.should_print_unused_symbols_colored: print(Fore.WHITE)
+
+    @_('STDIO')
+    def stdio(self, p):
+        print('LOAD_CONST', 0)
+        print('LOAD_CONST', 'None')
+        print('IMPORT_NAME', 'runtime')
+        print('IMPORT_STAR')
+        print()
 
     # ---------------- main ----------------
 
@@ -219,10 +227,24 @@ class ÇParser(Parser):
 
     
     # ----------  array declaration  ---------------
+    @_('')
+    def array_size(self, p):
+        print('LOAD_NAME', 'array_zero')
+
     @_('INT NAME "[" "]" "=" "{" expressions "}" ";"')
     def decl_array(self, p):
         print('BUILD_LIST', p.expressions)
         print('STORE_NAME', p.NAME)
+
+    @_('INT NAME "[" array_size expression "]" ";"')
+    def decl_array(self, p):
+        if p.NAME in self.symbol_table:
+            self.__error(f'Cannot redeclare variable of name \'{p.NAME}\'', p.lineno)
+
+        print('CALL_FUNCTION 1')
+        print('STORE_NAME', p.NAME)
+        self.symbol_table.append(p.NAME)
+        # self.type_table.append("array")
 
     # ----------  array atttribution  ---------------
     @_('array_name "[" expression "]" "=" expression ";"')
