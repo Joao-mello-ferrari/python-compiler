@@ -221,12 +221,18 @@ class ÇParser(Parser):
     # ----------  array declaration  ---------------
     @_('INT NAME "[" "]" "=" "{" expressions "}" ";"')
     def decl_array(self, p):
-        pass
+        print('BUILD_LIST', p.expressions)
+        print('STORE_NAME', p.NAME)
 
     # ----------  array atttribution  ---------------
-    @_('NAME "[" expression "]" "=" expression ";"')
+    @_('array_name "[" expression "]" "=" expression ";"')
     def attr_array(self, p):
-        pass
+        print('ROT_THREE')
+        print('STORE_SUBSCR')
+    
+    @_('NAME')
+    def array_name(self, p):
+        print('LOAD_NAME', p.NAME)
 
     # ---------------- expression ----------------
 
@@ -246,11 +252,11 @@ class ÇParser(Parser):
     # --------------- expressions ---------
     @_('expression "," expressions')
     def expressions(self, p):
-        pass
+        return 1 + p.expressions
 
     @_('expression')
     def expressions(self, p):
-        pass
+        return 1
 
     # ---------------- term ----------------
 
@@ -290,10 +296,10 @@ class ÇParser(Parser):
             self.unused_symbol_table.remove(p.NAME)
 
         print('LOAD_NAME', p.NAME)
-    
-    @_('NAME "[" expression "]"')
+
+    @_('array_name "[" expression "]"')
     def factor(self, p):
-        pass
+        print('BINARY_SUBSCR')
 
 #################### MAIN ####################
 
