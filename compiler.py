@@ -13,12 +13,13 @@ class ÇLexer(Lexer):
     
     # token definitions
     literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '=', '%'}
-    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP}
+    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP, WHILE}
     STDIO   = '#include <stdio.h>'
     INT     = 'int'
     MAIN    = 'main'
     PRINTF  = 'printf'
     IF      = 'if'
+    WHILE   = 'while'
     STRING  = r'"[^"]*"'
     NUMBER  = r'\d+'
     COMP    = r'(==|!=|>=|<=|>|<)'
@@ -45,7 +46,16 @@ class ÇParser(Parser):
     
     def __init__(self):
         self.symbol_table = []
+        self.unused_symbol_table = []
+        self.if_stack = []
+        self.while_stack = []
         self.if_label_index = 1
+        self.while_label_index = 1
+        self.should_print_unused_symbols_colored = False
+        
+    
+    def print_unused_symbols_colored(self):
+        self.print_unused_symbols_colored = True
     
     # ----------------- errors ----------------
     def __error(self, msg, lineno=None):
@@ -59,7 +69,10 @@ class ÇParser(Parser):
 
     @_('STDIO main')
     def program(self, p):
+        if self.should_print_unused_symbols_colored: print(Fore.YELLOW)
         print(f'\n# symbol_table: {self.symbol_table}')
+        print(f'# unused_symbol_table: {self.unused_symbol_table}')
+        if self.should_print_unused_symbols_colored: print(Fore.WHITE)
 
     # ---------------- main ----------------
 
@@ -95,6 +108,10 @@ class ÇParser(Parser):
     @_('if_st')
     def statement(self, p):
         print()
+    
+    @_('while_st')
+    def statement(self, p):
+        print()
 
     # ---------------- printf ----------------
 
@@ -117,6 +134,7 @@ class ÇParser(Parser):
             self.__error(f'Cannot redeclare variable of name \'{p.NAME}\'', p.lineno)
 
         self.symbol_table.append(p.NAME)
+        self.unused_symbol_table.append(p.NAME)
         print('STORE_NAME', p.NAME)
 
 
@@ -136,11 +154,31 @@ class ÇParser(Parser):
     def if_comparison(self, p):
         print('COMPARE_OP', p.COMP)
         print('POP_JUMP_IF_FALSE', f'NOT_IF_{self.if_label_index}')
+        self.if_stack.append(self.if_label_index)
+        self.if_label_index += 1
 
     @_('IF "(" if_comparison ")" "{" statements "}"')
     def if_st(self, p):
-        print(f'NOT_IF_{self.if_label_index}:')
-        
+        print(f'NOT_IF_{self.if_stack.pop()}:')
+    
+    
+    # ----------------    while      ----------------
+    @_('WHILE')
+    def before_while(self, p):
+        print(f'BEGIN_WHILE_{self.while_label_index}:')
+       
+    @_('expression COMP expression')
+    def while_comparison(self, p):
+        print('COMPARE_OP', p.COMP)
+        print('POP_JUMP_IF_FALSE', f'END_WHILE_{self.while_label_index}')
+        self.while_stack.append(self.while_label_index)
+        self.while_label_index += 1
+    
+    @_('before_while "(" while_comparison ")" "{" statements "}"')
+    def while_st(self, p):
+        index = self.while_stack.pop()
+        print('JUMP_ABSOLUTE', f'BEGIN_WHILE_{index}')
+        print(f'END_WHILE_{index}:')
 
     # ---------------- expression ----------------
 
@@ -189,6 +227,9 @@ class ÇParser(Parser):
         global variables
         if not p.NAME in self.symbol_table:
             self.__error(f'Cannot use variable of name \'{p.NAME}\' before assignment', p.lineno)
+        
+        if p.NAME in self.unused_symbol_table:
+            self.unused_symbol_table.remove(p.NAME)
 
         print('LOAD_NAME', p.NAME)
 
@@ -201,7 +242,10 @@ if len(sys.argv) > 1:
     sys.stdin = open(sys.argv[1], 'r')
     
     if len(sys.argv) > 2:
-        sys.stdout = open(sys.argv[2], 'w')
+        if sys.argv[2] == 'compile-only':
+            parser.print_unused_symbols_colored()
+        else:
+            sys.stdout = open(sys.argv[2], 'w')
 
 text = sys.stdin.read()
 parser.parse(lexer.tokenize(text))
