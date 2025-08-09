@@ -43,3 +43,6 @@ program.pyc
 # Backup files
 *.bak
 *~
+
+# Compiler versions folders
+compilador */

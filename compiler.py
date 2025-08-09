@@ -13,13 +13,15 @@ class ÇLexer(Lexer):
     
     # token definitions
     literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '='}
-    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME}
+    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP}
     STDIO   = '#include <stdio.h>'
     INT     = 'int'
     MAIN    = 'main'
     PRINTF  = 'printf'
+    IF      = 'if'
     STRING  = r'"[^"]*"'
     NUMBER  = r'\d+'
+    COMP    = r'(==|!=|>=|<=|>|<)'
     NAME    = r'[a-z_]+'
 
     # ignored characters and patterns
@@ -45,7 +47,9 @@ class ÇParser(Parser):
         self.symbol_table = []
     
     # ----------------- errors ----------------
-    def error(self, msg):
+    def __error(self, msg, lineno=None):
+        if lineno:
+            msg += f' on line {lineno}'
         print('\n' + Fore.RED + 'error: ' + msg, file=sys.stderr)
         print(Fore.RED + 'Exiting due to parsing error ...' + Fore.WHITE)
         sys.exit(1)
@@ -54,7 +58,7 @@ class ÇParser(Parser):
 
     @_('STDIO main')
     def program(self, p):
-        pass
+        print(f'\n# symbol_table: {self.symbol_table}')
 
     # ---------------- main ----------------
 
@@ -86,6 +90,10 @@ class ÇParser(Parser):
     @_('attribution')
     def statement(self, p):
         print()
+    
+    @_('if_st')
+    def statement(self, p):
+        print()
 
     # ---------------- printf ----------------
 
@@ -105,7 +113,7 @@ class ÇParser(Parser):
     @_('INT NAME "=" expression ";"')
     def declaration(self, p):
         if p.NAME in self.symbol_table:
-            self.error(f'Cannot redeclare variable of name \'{p.NAME}\'')
+            self.__error(f'Cannot redeclare variable of name \'{p.NAME}\'', p.lineno)
 
         self.symbol_table.append(p.NAME)
         print('STORE_NAME', p.NAME)
@@ -116,9 +124,16 @@ class ÇParser(Parser):
     @_('NAME "=" expression ";"')
     def attribution(self, p):
         if p.NAME not in self.symbol_table:
-            self.error(f'Cannot attribute value to undeclared variable of name \'{p.NAME}\'')
+            self.__error(f'Cannot attribute value to undeclared variable of name \'{p.NAME}\'', p.lineno)
 
         print('STORE_NAME', p.NAME)
+
+    
+    # ----------------    if      ----------------
+
+    @_('IF "(" expression COMP expression ")" "{" statements "}"')
+    def if_st(self, p):
+        pass
 
     # ---------------- expression ----------------
 
@@ -142,7 +157,7 @@ class ÇParser(Parser):
 
     @_('term "/" factor')
     def term(self, p):
-        print('BINARY_DIVIDE')
+        print('BINARY_FLOOR_DIVIDE')
 
     @_('factor')
     def term(self, p):
@@ -162,7 +177,7 @@ class ÇParser(Parser):
     def factor(self, p):
         global variables
         if not p.NAME in self.symbol_table:
-            self.error(f'Cannot use variable of name \'{p.NAME}\' before assignment')
+            self.__error(f'Cannot use variable of name \'{p.NAME}\' before assignment', p.lineno)
 
         print('LOAD_NAME', p.NAME)
 
