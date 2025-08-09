@@ -118,6 +118,23 @@ This project demonstrates:
 
 This repository represents a comprehensive compiler construction course project, showcasing the incremental development of a complete compiler from basic expression evaluation to a full-featured C-like language compiler targeting Python's virtual machine.
 
+### Commit History
+
+The repository shows the evolution of the compiler through 10 major versions:
+
+1. **v1**: Initial compiler implementation with basic lexer and parser
+2. **v2**: Symbol table management and error handling with colorama
+3. **v3**: Label handling and control flow (if/while statements)
+4. **v4**: Enhanced compiler with problem analysis capabilities
+5. **v5**: Advanced assembler features with assembler3.py
+6. **v6**: Enhanced control flow and statement handling (break/continue, arrays)
+7. **v7**: Refined compiler architecture and output
+8. **v8**: Runtime support system with stdio integration
+9. **v9**: Advanced function support with assembler5.py
+10. **v10**: Complete compiler with full function support and parameter handling
+
+Each commit represents a significant milestone in compiler development, demonstrating progressive feature addition and architectural improvements.
+
 ---
 
 *Built with Python • SLY • Bytecode manipulation*
