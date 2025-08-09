@@ -1,0 +1,3 @@
+sly>=0.5
+bytecode>=0.13.0
+colorama>=0.4.6
