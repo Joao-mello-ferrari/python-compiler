@@ -5,6 +5,7 @@
 
 import sys
 from sly import Lexer, Parser
+from colorama import Fore, Back, Style
 
 #################### LEXER ####################
 
@@ -39,6 +40,15 @@ class ÇLexer(Lexer):
 
 class ÇParser(Parser):
     tokens = ÇLexer.tokens
+    
+    def __init__(self):
+        self.symbol_table = []
+    
+    # ----------------- errors ----------------
+    def error(self, msg):
+        print('\n' + Fore.RED + 'error: ' + msg, file=sys.stderr)
+        print(Fore.RED + 'Exiting due to parsing error ...' + Fore.WHITE)
+        sys.exit(1)
 
     # ---------------- program ----------------
 
@@ -94,12 +104,20 @@ class ÇParser(Parser):
 
     @_('INT NAME "=" expression ";"')
     def declaration(self, p):
+        if p.NAME in self.symbol_table:
+            self.error(f'Cannot redeclare variable of name \'{p.NAME}\'')
+
+        self.symbol_table.append(p.NAME)
         print('STORE_NAME', p.NAME)
+
 
     # ---------------- attribution ---------------
 
     @_('NAME "=" expression ";"')
     def attribution(self, p):
+        if p.NAME not in self.symbol_table:
+            self.error(f'Cannot attribute value to undeclared variable of name \'{p.NAME}\'')
+
         print('STORE_NAME', p.NAME)
 
     # ---------------- expression ----------------
@@ -142,6 +160,10 @@ class ÇParser(Parser):
     
     @_('NAME')
     def factor(self, p):
+        global variables
+        if not p.NAME in self.symbol_table:
+            self.error(f'Cannot use variable of name \'{p.NAME}\' before assignment')
+
         print('LOAD_NAME', p.NAME)
 
 #################### MAIN ####################

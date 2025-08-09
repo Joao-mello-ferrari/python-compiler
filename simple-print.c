@@ -1,7 +1,9 @@
 #include <stdio.h>
 
 int main() {
-    int a = 0;
+    //a = 1;
+    //int a = 2;
+    int a = 2;
     a = a + 1;
-    printf("%d\n", a + 1);
+    printf("%d\n", a + 1 + a);
 }
