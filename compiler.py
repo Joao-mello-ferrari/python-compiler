@@ -13,7 +13,7 @@ class ÇLexer(Lexer):
     
     # token definitions
     literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '=', '%', '[', ']'}
-    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP, WHILE, BREAK, CONTINUE}
+    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP, WHILE, BREAK, CONTINUE, VOID}
     STDIO   = '#include <stdio.h>'
     INT     = 'int'
     MAIN    = 'main'
@@ -22,6 +22,7 @@ class ÇLexer(Lexer):
     WHILE   = 'while'
     BREAK   = 'break'
     CONTINUE= 'continue'
+    VOID    = 'void'
     STRING  = r'"[^"]*"'
     NUMBER  = r'\d+'
     COMP    = r'(==|!=|>=|<=|>|<)'
@@ -69,12 +70,47 @@ class ÇParser(Parser):
 
     # ---------------- program ----------------
 
-    @_('stdio main')
+    @_('stdio functions main')
     def program(self, p):
         if self.should_print_unused_symbols_colored: print(Fore.YELLOW)
         print(f'\n# symbol_table: {self.symbol_table}')
         print(f'# unused_symbol_table: {self.unused_symbol_table}')
         if self.should_print_unused_symbols_colored: print(Fore.WHITE)
+
+    @_('function functions')
+    def functions(self, p):
+        pass
+    
+    @_('')
+    def functions(self, p):
+        pass
+
+    @_('NAME')
+    def function_name(self, p):
+        print(".begin", p.NAME)
+
+    @_('VOID function_name "(" parameters ")" "{" statements "}"')
+    def function(self, p):
+        print('LOAD_CONST', 'None')
+        print('RETURN_VALUE')
+        print(".end")    
+        print()
+
+    @_('parameter "," parameters')
+    def parameters(self, p):
+        pass
+
+    @_('parameter')
+    def parameters(self, p):
+        pass
+    
+    @_('')
+    def parameters(self, p):
+        pass
+
+    @_('INT NAME')
+    def parameter(self, p):
+        pass
 
     @_('STDIO')
     def stdio(self, p):
@@ -136,6 +172,10 @@ class ÇParser(Parser):
         print()
     
     @_('attr_array')
+    def statement(self, p):
+        print()
+
+    @_('call')
     def statement(self, p):
         print()
 
@@ -217,7 +257,7 @@ class ÇParser(Parser):
 
 
 
-    # ----------------  continue  ------------------
+    # ----------------  continue  ------------------j
     @_('CONTINUE ";"')
     def continue_st(self, p):
         if len(self.while_stack) == 0:
@@ -255,6 +295,26 @@ class ÇParser(Parser):
     @_('NAME')
     def array_name(self, p):
         print('LOAD_NAME', p.NAME)
+
+    # ------------------ call --------------------
+    @_('NAME "(" arguments ")" ";"')
+    def call(self, p):
+        print('LOAD_NAME', p.NAME)
+        print('CALL_FUNCTION', 0)
+        print('POP_TOP')
+    
+    @_('expression "," arguments')
+    def arguments(self, p):
+        pass
+    
+    @_('expression')
+    def arguments(self, p):
+        pass
+    
+    @_('')
+    def arguments(self, p):
+        pass
+
 
     # ---------------- expression ----------------
 

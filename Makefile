@@ -10,4 +10,4 @@ run-old:
 	python3 compiler.py simple-print.c | python3 assembler.py --run
 
 run: 
-	python3 compiler.py simple-print.c | python3 assembler3.py --run
+	python3 compiler.py simple-print.c | python3 assembler5.py --run
