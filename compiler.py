@@ -87,14 +87,22 @@ class ÇParser(Parser):
 
     @_('NAME')
     def function_name(self, p):
-        print(".begin", p.NAME)
+        print(".begin", p.NAME, end=" ")
+    
+    @_('')
+    def after_paramenters(self, p):
+        print()
 
-    @_('VOID function_name "(" parameters ")" "{" statements "}"')
+    @_('VOID function_name "(" parameters after_paramenters ")" "{" statements "}"')
     def function(self, p):
         print('LOAD_CONST', 'None')
         print('RETURN_VALUE')
-        print(".end")    
+        print(".end")   
+        print('# symbol_table', self.symbol_table) 
+        print('# unused_symbol_table', self.unused_symbol_table) 
         print()
+        self.symbol_table = []
+        self.unused_symbol_table = []
 
     @_('parameter "," parameters')
     def parameters(self, p):
@@ -110,7 +118,9 @@ class ÇParser(Parser):
 
     @_('INT NAME')
     def parameter(self, p):
-        pass
+        self.symbol_table.append(p.NAME)
+        self.unused_symbol_table.append(p.NAME)
+        print(p.NAME, end=" ")
 
     @_('STDIO')
     def stdio(self, p):
@@ -201,7 +211,7 @@ class ÇParser(Parser):
 
         self.symbol_table.append(p.NAME)
         self.unused_symbol_table.append(p.NAME)
-        print('STORE_NAME', p.NAME)
+        print('STORE_FAST', p.NAME)
 
 
     # ---------------- attribution ---------------
@@ -211,7 +221,7 @@ class ÇParser(Parser):
         if p.NAME not in self.symbol_table:
             self.__error(f'Cannot attribute value to undeclared variable of name \'{p.NAME}\'', p.lineno)
 
-        print('STORE_NAME', p.NAME)
+        print('STORE_FAST', p.NAME)
         
 
     
@@ -297,23 +307,26 @@ class ÇParser(Parser):
         print('LOAD_NAME', p.NAME)
 
     # ------------------ call --------------------
-    @_('NAME "(" arguments ")" ";"')
-    def call(self, p):
+    @_('NAME')
+    def call_name(self, p):
         print('LOAD_NAME', p.NAME)
-        print('CALL_FUNCTION', 0)
+    
+    @_('call_name "(" arguments ")" ";"')
+    def call(self, p):
+        print('CALL_FUNCTION', p.arguments)
         print('POP_TOP')
     
     @_('expression "," arguments')
     def arguments(self, p):
-        pass
+        return 1 + p.arguments
     
     @_('expression')
     def arguments(self, p):
-        pass
+        return 1
     
     @_('')
     def arguments(self, p):
-        pass
+        return 0
 
 
     # ---------------- expression ----------------
@@ -377,11 +390,19 @@ class ÇParser(Parser):
         if p.NAME in self.unused_symbol_table:
             self.unused_symbol_table.remove(p.NAME)
 
-        print('LOAD_NAME', p.NAME)
+        print('LOAD_FAST', p.NAME)
 
     @_('array_name "[" expression "]"')
     def factor(self, p):
         print('BINARY_SUBSCR')
+    
+    @_('NAME')
+    def factor_name(self, p):
+        print('LOAD_NAME', p.NAME)
+
+    @_('factor_name "(" arguments ")"')
+    def factor(self, p):
+        print('CALL_FUNCTION', p.arguments)
 
 #################### MAIN ####################
 
