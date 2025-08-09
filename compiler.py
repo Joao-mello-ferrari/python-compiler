@@ -12,14 +12,16 @@ from colorama import Fore, Back, Style
 class ÇLexer(Lexer):
     
     # token definitions
-    literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '=', '%'}
-    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP, WHILE}
+    literals = {';', '+', '-', '*', '/', '(', ')', '{', '}', ',', '=', '%', '[', ']'}
+    tokens = {STDIO, INT, MAIN, PRINTF, STRING, NUMBER, NAME, IF, COMP, WHILE, BREAK, CONTINUE}
     STDIO   = '#include <stdio.h>'
     INT     = 'int'
     MAIN    = 'main'
     PRINTF  = 'printf'
     IF      = 'if'
     WHILE   = 'while'
+    BREAK   = 'break'
+    CONTINUE= 'continue'
     STRING  = r'"[^"]*"'
     NUMBER  = r'\d+'
     COMP    = r'(==|!=|>=|<=|>|<)'
@@ -55,7 +57,7 @@ class ÇParser(Parser):
         
     
     def print_unused_symbols_colored(self):
-        self.print_unused_symbols_colored = True
+        self.should_print_unused_symbols_colored = True
     
     # ----------------- errors ----------------
     def __error(self, msg, lineno=None):
@@ -110,6 +112,22 @@ class ÇParser(Parser):
         print()
     
     @_('while_st')
+    def statement(self, p):
+        print()
+
+    @_('break_st')
+    def statement(self, p):
+        print()
+
+    @_('continue_st')
+    def statement(self, p):
+        print()
+
+    @_('decl_array')
+    def statement(self, p):
+        print()
+    
+    @_('attr_array')
     def statement(self, p):
         print()
 
@@ -180,6 +198,36 @@ class ÇParser(Parser):
         print('JUMP_ABSOLUTE', f'BEGIN_WHILE_{index}')
         print(f'END_WHILE_{index}:')
 
+
+    # ----------------  break  ------------------
+    @_('BREAK ";"')
+    def break_st(self, p):
+        if len(self.while_stack) == 0:
+            self.__error(f'Cannot use break statement outside a loop', p.lineno)
+        
+        print('JUMP_ABSOLUTE', f'END_WHILE_{self.while_stack[-1]}')
+
+
+
+    # ----------------  continue  ------------------
+    @_('CONTINUE ";"')
+    def continue_st(self, p):
+        if len(self.while_stack) == 0:
+            self.__error(f'Cannot use continue statement outside a loop', p.lineno)
+        
+        print('JUMP_ABSOLUTE', f'BEGIN_WHILE_{self.while_stack[-1]}')
+
+    
+    # ----------  array declaration  ---------------
+    @_('INT NAME "[" "]" "=" "{" expressions "}" ";"')
+    def decl_array(self, p):
+        pass
+
+    # ----------  array atttribution  ---------------
+    @_('NAME "[" expression "]" "=" expression ";"')
+    def attr_array(self, p):
+        pass
+
     # ---------------- expression ----------------
 
     @_('expression "+" term')
@@ -192,6 +240,16 @@ class ÇParser(Parser):
 
     @_('term')
     def expression(self, p):
+        pass
+
+
+    # --------------- expressions ---------
+    @_('expression "," expressions')
+    def expressions(self, p):
+        pass
+
+    @_('expression')
+    def expressions(self, p):
         pass
 
     # ---------------- term ----------------
@@ -232,6 +290,10 @@ class ÇParser(Parser):
             self.unused_symbol_table.remove(p.NAME)
 
         print('LOAD_NAME', p.NAME)
+    
+    @_('NAME "[" expression "]"')
+    def factor(self, p):
+        pass
 
 #################### MAIN ####################
 
